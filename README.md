@@ -1,142 +1,81 @@
-# 🔮 Perplexity — Frontend
+# 🔮 Perplexity Frontend: AI Search Chat UI
 
-A modern, real-time AI chat interface built with **React 19**, **Vite**, **TailwindCSS v4**, and **Redux Toolkit**. Communicates with the backend via REST APIs and Socket.IO for a seamless conversational experience.
+A Perplexity-style chat interface built with React 19. Users register, log in, start AI conversations that can use live web search, switch between past chats and delete them. AI answers are rendered as Markdown.
 
----
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646CFF?logo=vite&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Redux Toolkit](https://img.shields.io/badge/Redux%20Toolkit-2-764ABC?logo=redux&logoColor=white)
 
-## 🚀 Tech Stack
+Backend: [perplexity](https://github.com/harry0x/perplexity) (private repo, Express + MongoDB + LangChain)
 
-| Layer           | Technology                               |
-| --------------- | ---------------------------------------- |
-| Framework       | React 19                                 |
-| Build Tool      | Vite 7                                   |
-| Styling         | TailwindCSS v4 (Vite plugin)             |
-| State Mgmt      | Redux Toolkit + React-Redux              |
-| Routing         | React Router v7                          |
-| HTTP Client     | Axios                                    |
-| Real-time       | Socket.IO Client                         |
-| Linting         | ESLint 9 + React Hooks / Refresh plugins |
+## ✨ Features
 
----
+- Register and login screens, session restored through the JWT cookie (`get-me`).
+- Protected dashboard: unauthenticated users are redirected to `/login`.
+- Chat dashboard with a sidebar of previous chats, new chat, switch chat and delete chat.
+- Messages loaded per chat from the API and AI replies rendered with `react-markdown` and GitHub-flavoured Markdown (`remark-gfm`).
+- Global state for auth and chats with Redux Toolkit slices, API logic in custom hooks.
+- Axios with `withCredentials` so the auth cookie is sent on every request.
+- Socket.IO client connection to the backend (currently only connects and logs).
+
+## 🧭 Routes
+
+| Path | Page | Auth |
+| --- | --- | --- |
+| `/` | Dashboard (chat) | Required |
+| `/dashboard` | Redirects to `/` | n/a |
+| `/login` | Login | No |
+| `/register` | Register | No |
+
+## 🛠 Tech Stack
+
+| Part | Used |
+| --- | --- |
+| UI | React 19 |
+| Build tool | Vite 7 |
+| Styling | Tailwind CSS 4 (`@tailwindcss/vite`) |
+| State | Redux Toolkit, React-Redux |
+| Routing | React Router 7 |
+| HTTP | Axios |
+| Realtime | socket.io-client |
+| Markdown | react-markdown, remark-gfm |
+| Linting | ESLint 9 |
 
 ## 📁 Project Structure
 
 ```
-Frontend/
-├── index.html                 # HTML entry point
-├── vite.config.js             # Vite + React + TailwindCSS config
-├── eslint.config.js           # ESLint configuration
-├── package.json
-├── public/                    # Static assets
+perplexity-front/
+├── index.html
+├── vite.config.js
 └── src/
-    ├── main.jsx               # React DOM root
-    ├── app/
-    │   ├── App.jsx            # Root component
-    │   ├── app.routes.jsx     # Route definitions (React Router v7)
-    │   ├── app.store.js       # Redux store configuration
-    │   └── index.css          # Global styles
+    ├── main.jsx
+    ├── app/                 # App.jsx, app.routes.jsx, app.store.js, index.css
     └── features/
-        ├── auth/
-        │   ├── auth.slice.js          # Auth Redux slice
-        │   ├── componenta/            # Auth components (Protected route)
-        │   ├── hook/                  # Auth custom hooks
-        │   ├── pages/                 # Login, Register pages
-        │   └── service/               # Auth API service
-        └── chat/
-            ├── hooks/                 # Chat custom hooks
-            ├── pages/                 # Dashboard (main chat UI)
-            └── service/               # Chat API service
+        ├── auth/            # auth.slice.js, Login/Register pages, Protected, useAuth, auth.api.js
+        └── chat/            # chat.slice.js, Dashboard page, useChat, chat.api.js, chat.socket.js
 ```
 
----
+## 🚀 Run Locally
 
-## ✨ Features
-
-- **🔐 Authentication** — Register, login, email verification, and session persistence via JWT cookies
-- **🛡️ Protected Routes** — Dashboard is wrapped in a `Protected` component that enforces auth
-- **💬 AI Chat** — Real-time conversational interface powered by Gemini + Mistral on the backend
-- **📂 Chat Management** — Create, view, switch between, and delete chat conversations
-- **⚡ Real-time Updates** — Socket.IO integration for live message streaming
-- **🎨 Modern UI** — TailwindCSS v4 with a clean, responsive design
-- **🗃️ State Management** — Centralised state with Redux Toolkit for auth and chat slices
-
----
-
-## 🛣️ Routes
-
-| Path          | Component     | Auth Required | Description              |
-| ------------- | ------------- | ------------- | ------------------------ |
-| `/`           | `Dashboard`   | ✓             | Main chat interface      |
-| `/dashboard`  | —             | —             | Redirects to `/`         |
-| `/login`      | `Login`       | ✗             | User login page          |
-| `/register`   | `Register`    | ✗             | User registration page   |
-
----
-
-## 🛠️ Getting Started
-
-### Prerequisites
-
-- **Node.js** ≥ 18
-- Backend server running on `http://localhost:3000` (see [perplexity backend](https://github.com/harry0x/perplexity))
-
-### Installation
+This app needs the backend running on `http://localhost:3000` (the API URL is hardcoded in `src/features/*/service/*.js`).
 
 ```bash
-# Clone the repository
-git clone git@github.com:harry0x/perplexity-front.git
+git clone https://github.com/harry0x/perplexity-front.git
 cd perplexity-front
-
-# Install dependencies
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-### Run Development Server
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Production build |
+| `npm run preview` | Preview the production build |
+| `npm run lint` | Run ESLint |
 
-```bash
-npm run dev
-```
+No environment variables are used by the frontend.
 
-The app will start on **`http://localhost:5173`** with hot module replacement enabled.
+## 👤 Developer
 
----
-
-## 📜 Scripts
-
-| Script    | Command           | Description                            |
-| --------- | ----------------- | -------------------------------------- |
-| `dev`     | `vite`            | Start dev server with HMR              |
-| `build`   | `vite build`      | Build production bundle                |
-| `preview` | `vite preview`    | Preview the production build locally   |
-| `lint`    | `eslint .`        | Run ESLint across the project          |
-
----
-
-## 🔧 Configuration
-
-### Vite
-
-The project uses [`@vitejs/plugin-react`](https://github.com/vitejs/vite-plugin-react) for Fast Refresh and [`@tailwindcss/vite`](https://tailwindcss.com/docs/installation/vite) for TailwindCSS v4 integration.
-
-```js
-// vite.config.js
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
-});
-```
-
-### ESLint
-
-For production apps, consider enabling type-aware lint rules with TypeScript. See the [Vite TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for integration guidance with [`typescript-eslint`](https://typescript-eslint.io).
-
----
-
-## 🤝 Related
-
-- **Backend** → [perplexity](https://github.com/harry0x/perplexity) — Express + MongoDB + LangChain + Socket.IO
-
----
-
-## 📄 License
-
-Private
+**Hari Krishan** ([@harry0x](https://github.com/harry0x)), Full-Stack Developer
